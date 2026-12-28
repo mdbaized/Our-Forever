@@ -12,16 +12,34 @@ export function SceneManager() {
 
     const chapter = CHAPTERS[currentChapter] ?? CHAPTERS[0];
 
-    const isLoveStoryChapter = chapter.id === 'love-story';
+    const isLoveStoryChapter =
+        chapter.id === 'love-story';
+
+    const isMemoriesChapter =
+        chapter.id === 'memories';
 
     const [hasVisitedLoveStory, setHasVisitedLoveStory] =
         useState(false);
 
+    const [hasVisitedMemories, setHasVisitedMemories] =
+        useState(false);
+
+    // Remember Chapter IV after its first visit.
     useEffect(() => {
         if (isLoveStoryChapter) {
             setHasVisitedLoveStory(true);
         }
     }, [isLoveStoryChapter]);
+
+    // Remember Chapter V after its first visit.
+    useEffect(() => {
+        if (isMemoriesChapter) {
+            setHasVisitedMemories(true);
+        }
+    }, [isMemoriesChapter]);
+
+    const isPersistentChapter =
+        isLoveStoryChapter || isMemoriesChapter;
 
     const sceneConfig = SCENE_REGISTRY[chapter.id];
 
@@ -35,30 +53,35 @@ export function SceneManager() {
 
     const ActiveScene = sceneConfig.component;
 
-    // Lazy-loaded Love Story component
     const LoveStoryScene =
         SCENE_REGISTRY['love-story']?.component;
 
+    const MemoriesScene =
+        SCENE_REGISTRY['memories']?.component;
+
     return (
         <>
-            {/* All ordinary chapter scenes */}
+            {/* ======================================
+                ORDINARY CHAPTER SCENES
+            ====================================== */}
 
-            {!isLoveStoryChapter && (
+            {!isPersistentChapter && (
                 <group
                     key={chapter.id}
                     name={`scene-${chapter.id}`}
                 >
                     <Suspense fallback={null}>
-                        <ActiveScene chapter={chapter} />
+                        <ActiveScene
+                            chapter={chapter}
+                        />
                     </Suspense>
                 </group>
             )}
 
-            {/* 
-                Chapter IV mounts on first visit.
-                It stays mounted but invisible on other chapters.
-                Its useFrame loops check the active prop.
-            */}
+            {/* ======================================
+                CHAPTER IV — LOVE STORY
+                Persistent after first visit.
+            ====================================== */}
 
             {(isLoveStoryChapter || hasVisitedLoveStory) &&
                 LoveStoryScene && (
@@ -71,6 +94,27 @@ export function SceneManager() {
                             <LoveStoryScene
                                 chapter={CHAPTERS[3]}
                                 active={isLoveStoryChapter}
+                            />
+                        </Suspense>
+                    </group>
+                )}
+
+            {/* ======================================
+                CHAPTER V — GOLDEN HELIX MEMORIES
+                Persistent after first visit.
+            ====================================== */}
+
+            {(isMemoriesChapter || hasVisitedMemories) &&
+                MemoriesScene && (
+                    <group
+                        key="memories-keep-alive"
+                        name="scene-memories-persistent"
+                        visible={isMemoriesChapter}
+                    >
+                        <Suspense fallback={null}>
+                            <MemoriesScene
+                                chapter={CHAPTERS[4]}
+                                active={isMemoriesChapter}
                             />
                         </Suspense>
                     </group>
