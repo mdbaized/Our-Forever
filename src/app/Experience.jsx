@@ -515,6 +515,7 @@ export function Experience() {
   const isInvitationChapter = currentChapter === 0;
   const isGrandEntranceChapter = currentChapter === 1;
   const isSpecialMessageChapter = currentChapter === 2;
+  const isLoveStoryChapter = currentChapter === 3;
 
   return (
     <main
@@ -548,9 +549,11 @@ export function Experience() {
 
       {/* GENERAL CHAPTER HERO */}
 
-      {!isInvitationChapter && !isSpecialMessageChapter && (
-        <section
-          className="
+      {!isInvitationChapter &&
+        !isSpecialMessageChapter &&
+        !isLoveStoryChapter && (
+          <section
+            className="
             absolute inset-0
             z-10
             flex
@@ -561,36 +564,36 @@ export function Experience() {
             overflow-hidden
             pointer-events-none
           "
-          style={{
-            paddingTop:
-              'calc(clamp(64px, 11vh, 96px) + var(--safe-top))',
+            style={{
+              paddingTop:
+                'calc(clamp(64px, 11vh, 96px) + var(--safe-top))',
 
-            paddingBottom:
-              'calc(clamp(76px, 13vh, 112px) + var(--safe-bottom))',
+              paddingBottom:
+                'calc(clamp(76px, 13vh, 112px) + var(--safe-bottom))',
 
-            paddingLeft:
-              'calc(16px + var(--safe-left))',
+              paddingLeft:
+                'calc(16px + var(--safe-left))',
 
-            paddingRight:
-              'calc(16px + var(--safe-right))',
-          }}
-        >
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 18,
-              scale: 1,
+              paddingRight:
+                'calc(16px + var(--safe-right))',
             }}
-            animate={{
-              opacity: isLoading ? 0 : 1,
-              y: isLoading ? 18 : 0,
-              scale: isLoading ? 0.985 : 1,
-            }}
-            transition={{
-              duration: 1,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className={`
+          >
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 18,
+                scale: 1,
+              }}
+              animate={{
+                opacity: isLoading ? 0 : 1,
+                y: isLoading ? 18 : 0,
+                scale: isLoading ? 0.985 : 1,
+              }}
+              transition={{
+                duration: 1,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className={`
               flex
               w-full
               min-w-0
@@ -601,14 +604,14 @@ export function Experience() {
               text-center
               ${isGrandEntranceChapter ? 'chapter-hero-vignette' : ''}
             `}
-            style={{
-              willChange: 'transform, opacity',
-            }}
-          >
-            {/* MAIN HERO TITLE */}
+              style={{
+                willChange: 'transform, opacity',
+              }}
+            >
+              {/* MAIN HERO TITLE */}
 
-            <h1
-              className="
+              <h1
+                className="
                 block
                 w-full
                 max-w-full
@@ -622,57 +625,57 @@ export function Experience() {
                 leading-[1.12]
                 px-1
               "
-              style={{
-                fontSize: 'clamp(1.25rem, 6.4vw, 4.4rem)',
-                letterSpacing: 'clamp(0.06em, 0.95vw, 0.2em)',
-              }}
-            >
-              {isGrandEntranceChapter
-                ? 'WALK OF LOVE'
-                : anniversaryData.projectName}
-            </h1>
+                style={{
+                  fontSize: 'clamp(1.25rem, 6.4vw, 4.4rem)',
+                  letterSpacing: 'clamp(0.06em, 0.95vw, 0.2em)',
+                }}
+              >
+                {isGrandEntranceChapter
+                  ? 'WALK OF LOVE'
+                  : anniversaryData.projectName}
+              </h1>
 
-            {/* GOLD DIVIDER */}
+              {/* GOLD DIVIDER */}
 
-            <div
-              className="
+              <div
+                className="
                 gold-divider
                 my-4 sm:my-5
                 w-28 sm:w-52
               "
-              aria-hidden="true"
-            />
+                aria-hidden="true"
+              />
 
-            {/* ROMANTIC TAGLINE */}
+              {/* ROMANTIC TAGLINE */}
 
-            <p
-              className={`
+              <p
+                className={`
                 max-w-[90%]
                 sm:max-w-xl
                 font-serif-editorial
                 italic
                 leading-relaxed
                 ${isGrandEntranceChapter
-                  ? 'text-soft-white/90'
-                  : 'text-soft-white/85'}
+                    ? 'text-soft-white/90'
+                    : 'text-soft-white/85'}
                 tracking-[0.04em]
                 sm:tracking-[0.06em]
                 text-center
               `}
-              style={{
-                fontSize: 'var(--text-tagline)',
-                textShadow: isGrandEntranceChapter
-                  ? '0 2px 14px rgba(0, 0, 0, 0.85)'
-                  : 'none',
-              }}
-            >
-              {isGrandEntranceChapter
-                ? 'Every Step Leads Me Closer To You'
-                : anniversaryData.tagline}
-            </p>
-          </motion.div>
-        </section>
-      )}
+                style={{
+                  fontSize: 'var(--text-tagline)',
+                  textShadow: isGrandEntranceChapter
+                    ? '0 2px 14px rgba(0, 0, 0, 0.85)'
+                    : 'none',
+                }}
+              >
+                {isGrandEntranceChapter
+                  ? 'Every Step Leads Me Closer To You'
+                  : anniversaryData.tagline}
+              </p>
+            </motion.div>
+          </section>
+        )}
 
       {/* ==================================================
           CHAPTER III - ROYAL OPEN HEIRLOOM BOOK

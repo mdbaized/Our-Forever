@@ -1,20 +1,9 @@
 
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
 import { useExperienceStore } from '../../store/experienceStore';
 import { CHAPTERS } from '../../data/sceneConfig';
 import { SCENE_REGISTRY } from './sceneRegistry';
-
-/**
- * OUR FOREVER - Scene Manager
- *
- * Responsibilities:
- * - Read active chapter from Zustand
- * - Find the corresponding scene
- * - Lazy-load the selected 3D scene
- * - Keep the main Canvas persistent
- * - Keep shared Canvas components mounted
- */
 
 export function SceneManager() {
     const currentChapter = useExperienceStore(
@@ -22,6 +11,17 @@ export function SceneManager() {
     );
 
     const chapter = CHAPTERS[currentChapter] ?? CHAPTERS[0];
+
+    const isLoveStoryChapter = chapter.id === 'love-story';
+
+    const [hasVisitedLoveStory, setHasVisitedLoveStory] =
+        useState(false);
+
+    useEffect(() => {
+        if (isLoveStoryChapter) {
+            setHasVisitedLoveStory(true);
+        }
+    }, [isLoveStoryChapter]);
 
     const sceneConfig = SCENE_REGISTRY[chapter.id];
 
@@ -35,19 +35,48 @@ export function SceneManager() {
 
     const ActiveScene = sceneConfig.component;
 
-    return (
-        <group
-            key={chapter.id}
-            name={`scene-${chapter.id}`}
-        >
-            {/* 
-        Only the active scene is inside this Suspense boundary.
-        Canvas, CameraController and AmbientBackdrop remain active.
-      */}
+    // Lazy-loaded Love Story component
+    const LoveStoryScene =
+        SCENE_REGISTRY['love-story']?.component;
 
-            <Suspense fallback={null}>
-                <ActiveScene chapter={chapter} />
-            </Suspense>
-        </group>
+    return (
+        <>
+            {/* All ordinary chapter scenes */}
+
+            {!isLoveStoryChapter && (
+                <group
+                    key={chapter.id}
+                    name={`scene-${chapter.id}`}
+                >
+                    <Suspense fallback={null}>
+                        <ActiveScene chapter={chapter} />
+                    </Suspense>
+                </group>
+            )}
+
+            {/* 
+                Chapter IV mounts on first visit.
+                It stays mounted but invisible on other chapters.
+                Its useFrame loops check the active prop.
+            */}
+
+            {(isLoveStoryChapter || hasVisitedLoveStory) &&
+                LoveStoryScene && (
+                    <group
+                        key="love-story-keep-alive"
+                        name="scene-love-story-persistent"
+                        visible={isLoveStoryChapter}
+                    >
+                        <Suspense fallback={null}>
+                            <LoveStoryScene
+                                chapter={CHAPTERS[3]}
+                                active={isLoveStoryChapter}
+                            />
+                        </Suspense>
+                    </group>
+                )}
+        </>
     );
 }
+
+export default SceneManager;

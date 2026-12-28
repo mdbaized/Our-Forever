@@ -3,10 +3,6 @@ import { lazy } from 'react';
 
 import { PlaceholderChapterScene } from '../../scenes/shared/PlaceholderChapterScene';
 
-// ======================================================
-// LAZY-LOADED 3D SCENES
-// ======================================================
-
 const InvitationScene = lazy(() =>
     import('../../scenes/Invitation/InvitationScene').then((module) => ({
         default: module.InvitationScene,
@@ -25,9 +21,11 @@ const SpecialMessageScene = lazy(() =>
     }))
 );
 
-// ======================================================
-// SCENE REGISTRY
-// ======================================================
+const LoveStoryScene = lazy(() =>
+    import('../../scenes/LoveStory/LoveStoryScene').then((module) => ({
+        default: module.LoveStoryScene,
+    }))
+);
 
 export const SCENE_REGISTRY = {
     invitation: {
@@ -46,8 +44,8 @@ export const SCENE_REGISTRY = {
     },
 
     'love-story': {
-        component: PlaceholderChapterScene,
-        type: 'placeholder',
+        component: LoveStoryScene,
+        type: 'environment',
     },
 
     memories: {

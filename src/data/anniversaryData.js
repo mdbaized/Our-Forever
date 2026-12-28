@@ -1,3 +1,4 @@
+
 /**
  * Centralized editable configuration for OUR FOREVER.
  * Replace placeholder values below with your personalized content.
@@ -18,21 +19,51 @@ export const anniversaryData = {
   memories: [
     {
       id: 'memory-01',
-      image: '/images/memories/placeholder-01.jpg',
-      caption: '[MEMORY_01_CAPTION]',
-      date: '[MEMORY_01_DATE]',
+      image: '/images/memories/memory-01.jpg',
+      caption: 'The Day We Met',
+      date: '15 Feb 2025',
     },
     {
       id: 'memory-02',
-      image: '/images/memories/placeholder-02.jpg',
-      caption: '[MEMORY_02_CAPTION]',
-      date: '[MEMORY_02_DATE]',
+      image: '/images/memories/memory-02.jpg',
+      caption: 'Our First Memory',
+      date: '15 Feb 2025',
     },
     {
       id: 'memory-03',
-      image: '/images/memories/placeholder-03.jpg',
-      caption: '[MEMORY_03_CAPTION]',
-      date: '[MEMORY_03_DATE]',
+      image: '/images/memories/memory-03.jpg',
+      caption: 'Our Beautiful Moments',
+      date: '27 Jan 2026',
+    },
+    {
+      id: 'memory-04',
+      image: '/images/memories/memory-04.jpg',
+      caption: 'The Journey So Far',
+      date: '24 March 2026',
+    },
+    {
+      id: 'memory-05',
+      image: '/images/memories/memory-05.jpg',
+      caption: 'Today, Our Anniversary',
+      date: '18 Jan 2026',
+    },
+    {
+      id: 'memory-06',
+      image: '/images/memories/memory-06.jpg',
+      caption: 'Another Beautiful Moment',
+      date: '24 March 2026',
+    },
+    {
+      id: 'memory-07',
+      image: '/images/memories/memory-07.jpg',
+      caption: 'A Special Day',
+      date: '31 May 2026',
+    },
+    {
+      id: 'memory-08',
+      image: '/images/memories/memory-08.jpg',
+      caption: 'Our Forever',
+      date: '24 Sep 2026',
     },
   ],
 
