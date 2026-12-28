@@ -1,174 +1,94 @@
 
+import { useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 const GOLD = '#C89D4C';
 const CANDLE_COLOR = '#FFF3D1';
 const WARM_GLOW = '#FFE2A8';
 
-function GoldTrimRing({ radius, y, tube = 0.009 }) {
-    return (
-        <mesh
-            position={[0, y, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-        >
-            <torusGeometry args={[radius, tube, 8, 32]} />
-            <meshStandardMaterial
-                color={GOLD}
-                metalness={0.95}
-                roughness={0.22}
-            />
-        </mesh>
-    );
-}
+// ======================================================
+// SHARED MATERIALS
+// ======================================================
 
-function HurricaneGlass({ height, radius }) {
-    const baseY = 0.09;
+const GOLD_MATERIAL = new THREE.MeshStandardMaterial({
+    color: GOLD,
+    metalness: 0.92,
+    roughness: 0.23,
+});
 
-    return (
-        <group>
-            {/* Translucent cylindrical glass sleeve */}
-            <mesh position={[0, baseY + height / 2, 0]}>
-                <cylinderGeometry
-                    args={[radius, radius, height, 32, 1, true]}
-                />
-                <meshPhysicalMaterial
-                    color="#FFF8E8"
-                    transparent
-                    opacity={0.22}
-                    roughness={0.1}
-                    metalness={0}
-                    transmission={0.15}
-                    thickness={0.12}
-                    side={THREE.DoubleSide}
-                    depthWrite={false}
-                    clearcoat={0.8}
-                    clearcoatRoughness={0.08}
-                />
-            </mesh>
+const COLLAR_MATERIAL = new THREE.MeshStandardMaterial({
+    color: '#A77A39',
+    metalness: 0.9,
+    roughness: 0.25,
+});
 
-            {/* Gold trim attached to the glass top */}
-            <GoldTrimRing
-                radius={radius}
-                y={baseY + height}
-                tube={0.009}
-            />
+const CANDLE_MATERIAL = new THREE.MeshStandardMaterial({
+    color: CANDLE_COLOR,
+    roughness: 0.83,
+});
 
-            {/* Gold trim attached to the glass bottom */}
-            <GoldTrimRing
-                radius={radius}
-                y={baseY}
-                tube={0.009}
-            />
-        </group>
-    );
-}
+const WICK_MATERIAL = new THREE.MeshStandardMaterial({
+    color: '#30251B',
+    roughness: 0.9,
+});
 
-function PillarCandle({ height, radius }) {
-    const baseY = 0.09;
-    const candleHeight = height * 0.56;
-    const candleTop = baseY + candleHeight;
+const FLAME_MATERIAL = new THREE.MeshStandardMaterial({
+    color: WARM_GLOW,
+    emissive: WARM_GLOW,
+    emissiveIntensity: 1.8,
+    roughness: 0.3,
+});
 
-    return (
-        <group>
-            {/* Ivory white pillar candle */}
-            <mesh
-                position={[0, baseY + candleHeight / 2, 0]}
-                castShadow
-            >
-                <cylinderGeometry
-                    args={[radius, radius, candleHeight, 24]}
-                />
-                <meshStandardMaterial
-                    color={CANDLE_COLOR}
-                    roughness={0.83}
-                />
-            </mesh>
+// Transparent glass optimized for exterior viewing
+const GLASS_MATERIAL = new THREE.MeshStandardMaterial({
+    color: '#FFF8E8',
+    transparent: true,
+    opacity: 0.16,
+    roughness: 0.2,
+    metalness: 0.05,
+    side: THREE.FrontSide,
+    depthWrite: false,
+});
 
-            {/* Small dark wick */}
-            <mesh position={[0, candleTop + 0.018, 0]}>
-                <cylinderGeometry args={[0.006, 0.006, 0.045, 8]} />
-                <meshStandardMaterial color="#30251B" />
-            </mesh>
+// ======================================================
+// SHARED LOW-POLY GEOMETRIES
+// ======================================================
 
-            {/* Warm candle flame */}
-            <mesh
-                position={[0, candleTop + 0.085, 0]}
-                scale={[0.72, 1.35, 0.72]}
-            >
-                <sphereGeometry args={[0.045, 12, 12]} />
-                <meshBasicMaterial
-                    color={WARM_GLOW}
-                />
-            </mesh>
-        </group>
-    );
-}
+// Keep solid candle details visually smooth
+const STAND_GEOMETRY = new THREE.CylinderGeometry(
+    1, 1, 1, 16
+);
 
-function HurricaneCandle({ position, height, radius }) {
-    return (
-        <group position={position}>
-            {/* Small gold bottom stand */}
-            <mesh position={[0, 0.035, 0]}>
-                <cylinderGeometry
-                    args={[radius + 0.035, radius + 0.045, 0.07, 24]}
-                />
-                <meshStandardMaterial
-                    color={GOLD}
-                    metalness={0.92}
-                    roughness={0.23}
-                />
-            </mesh>
+const COLLAR_GEOMETRY = new THREE.CylinderGeometry(
+    1, 1, 1, 16
+);
 
-            {/* Decorative base collar */}
-            <mesh position={[0, 0.08, 0]}>
-                <cylinderGeometry
-                    args={[radius + 0.015, radius + 0.02, 0.025, 24]}
-                />
-                <meshStandardMaterial
-                    color="#A77A39"
-                    metalness={0.9}
-                    roughness={0.25}
-                />
-            </mesh>
+const CANDLE_GEOMETRY = new THREE.CylinderGeometry(
+    1, 1, 1, 16
+);
 
-            {/* Candle inside the glass sleeve */}
-            <PillarCandle
-                height={height}
-                radius={radius * 0.64}
-            />
+const WICK_GEOMETRY = new THREE.CylinderGeometry(
+    1, 1, 1, 6
+);
 
-            {/* Glass cylinder and its attached gold trims */}
-            <HurricaneGlass
-                height={height}
-                radius={radius}
-            />
-        </group>
-    );
-}
+// Lower polygon count for repeated flames
+const FLAME_GEOMETRY = new THREE.SphereGeometry(
+    0.045, 8, 8
+);
 
-function CandleCluster({ position, candles }) {
-    return (
-        <group position={position}>
-            {candles.map((candle, index) => (
-                <HurricaneCandle
-                    key={index}
-                    position={candle.position}
-                    height={candle.height}
-                    radius={candle.radius}
-                />
-            ))}
+// Reduced glass segments
+const GLASS_GEOMETRY = new THREE.CylinderGeometry(
+    1, 1, 1, 16, 1, true
+);
 
-            {/* One soft light per cluster, not per candle */}
-            <pointLight
-                position={[0, 0.65, 0]}
-                color={WARM_GLOW}
-                intensity={0.32}
-                distance={2.4}
-                decay={2}
-            />
-        </group>
-    );
-}
+// Reduced gold trim segments
+const TRIM_GEOMETRY = new THREE.TorusGeometry(
+    1, 0.06, 5, 16
+);
+
+// ======================================================
+// CANDLE CONFIGURATION
+// ======================================================
 
 const CLUSTER_CANDLES = [
     {
@@ -188,30 +108,326 @@ const CLUSTER_CANDLES = [
     },
 ];
 
-export function RoyalHurricaneCandles() {
-    const clusterPositions = [
-        [-1.48, 0, 0.05],
-        [1.48, 0, 0.05],
+// Eight candle clusters
+const CLUSTER_POSITIONS = [
+    [-1.48, 0, 0.05],
+    [1.48, 0, 0.05],
 
-        [-1.48, 0, -2.15],
-        [1.48, 0, -2.15],
+    [-1.48, 0, -2.15],
+    [1.48, 0, -2.15],
 
-        [-1.48, 0, -4.35],
-        [1.48, 0, -4.35],
+    [-1.48, 0, -4.35],
+    [1.48, 0, -4.35],
 
-        [-1.48, 0, -6.15],
-        [1.48, 0, -6.15],
-    ];
+    [-1.48, 0, -6.15],
+    [1.48, 0, -6.15],
+];
+
+// ======================================================
+// GENERATE ALL CANDLE TRANSFORMS ONCE
+// ======================================================
+
+function createCandleInstances() {
+    const instances = {
+        stands: [],
+        collars: [],
+        candles: [],
+        wicks: [],
+        flames: [],
+        glasses: [],
+        trims: [],
+    };
+
+    CLUSTER_POSITIONS.forEach((clusterPosition) => {
+        CLUSTER_CANDLES.forEach((candle) => {
+            const x = clusterPosition[0] + candle.position[0];
+            const y = clusterPosition[1] + candle.position[1];
+            const z = clusterPosition[2] + candle.position[2];
+
+            const radius = candle.radius;
+            const height = candle.height;
+
+            const baseY = y + 0.09;
+            const candleHeight = height * 0.56;
+            const candleRadius = radius * 0.64;
+            const candleTop = baseY + candleHeight;
+
+            // Gold bottom stand
+            instances.stands.push({
+                position: [x, y + 0.035, z],
+                scale: [radius + 0.04, 0.07, radius + 0.04],
+            });
+
+            // Decorative base collar
+            instances.collars.push({
+                position: [x, y + 0.08, z],
+                scale: [
+                    radius + 0.018,
+                    0.025,
+                    radius + 0.018,
+                ],
+            });
+
+            // Ivory pillar candle
+            instances.candles.push({
+                position: [
+                    x,
+                    baseY + candleHeight / 2,
+                    z,
+                ],
+                scale: [
+                    candleRadius,
+                    candleHeight,
+                    candleRadius,
+                ],
+            });
+
+            // Wick
+            instances.wicks.push({
+                position: [
+                    x,
+                    candleTop + 0.018,
+                    z,
+                ],
+                scale: [0.006, 0.045, 0.006],
+            });
+
+            // Warm glowing flame
+            instances.flames.push({
+                position: [
+                    x,
+                    candleTop + 0.085,
+                    z,
+                ],
+                scale: [0.72, 1.35, 0.72],
+            });
+
+            // Glass sleeve
+            instances.glasses.push({
+                position: [
+                    x,
+                    y + 0.09 + height / 2,
+                    z,
+                ],
+                scale: [radius, height, radius],
+            });
+
+            // Gold glass-top and glass-bottom trims
+            instances.trims.push(
+                {
+                    position: [x, baseY + height, z],
+                    scale: [radius, 1, radius],
+                    rotation: [Math.PI / 2, 0, 0],
+                },
+                {
+                    position: [x, baseY, z],
+                    scale: [radius, 1, radius],
+                    rotation: [Math.PI / 2, 0, 0],
+                }
+            );
+        });
+    });
+
+    return instances;
+}
+
+const CANDLE_INSTANCES = createCandleInstances();
+
+// ======================================================
+// APPLY INSTANCE TRANSFORMS
+// ======================================================
+
+function applyInstanceTransforms(ref, transforms, dummy) {
+    const mesh = ref.current;
+
+    if (!mesh) return;
+
+    transforms.forEach((item, index) => {
+        dummy.position.set(...item.position);
+
+        dummy.rotation.set(
+            ...(item.rotation ?? [0, 0, 0])
+        );
+
+        dummy.scale.set(...item.scale);
+
+        dummy.updateMatrix();
+
+        mesh.setMatrixAt(index, dummy.matrix);
+    });
+
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+}
+
+// ======================================================
+// INSTANCED CANDLE DETAILS
+// ======================================================
+
+function InstancedCandleDetails() {
+    const standRef = useRef(null);
+    const collarRef = useRef(null);
+    const candleRef = useRef(null);
+    const wickRef = useRef(null);
+    const flameRef = useRef(null);
+    const glassRef = useRef(null);
+    const trimRef = useRef(null);
+
+    useLayoutEffect(() => {
+        const dummy = new THREE.Object3D();
+
+        applyInstanceTransforms(
+            standRef,
+            CANDLE_INSTANCES.stands,
+            dummy
+        );
+
+        applyInstanceTransforms(
+            collarRef,
+            CANDLE_INSTANCES.collars,
+            dummy
+        );
+
+        applyInstanceTransforms(
+            candleRef,
+            CANDLE_INSTANCES.candles,
+            dummy
+        );
+
+        applyInstanceTransforms(
+            wickRef,
+            CANDLE_INSTANCES.wicks,
+            dummy
+        );
+
+        applyInstanceTransforms(
+            flameRef,
+            CANDLE_INSTANCES.flames,
+            dummy
+        );
+
+        applyInstanceTransforms(
+            glassRef,
+            CANDLE_INSTANCES.glasses,
+            dummy
+        );
+
+        applyInstanceTransforms(
+            trimRef,
+            CANDLE_INSTANCES.trims,
+            dummy
+        );
+    }, []);
 
     return (
-        <group name="royal-hurricane-candle-clusters">
-            {clusterPositions.map((position, index) => (
-                <CandleCluster
-                    key={index}
-                    position={position}
-                    candles={CLUSTER_CANDLES}
-                />
-            ))}
+        <group dispose={null}>
+
+            {/* 24 gold candle stands */}
+
+            <instancedMesh
+                ref={standRef}
+                args={[
+                    STAND_GEOMETRY,
+                    GOLD_MATERIAL,
+                    CANDLE_INSTANCES.stands.length,
+                ]}
+                castShadow={false}
+                receiveShadow={false}
+            />
+
+            {/* 24 decorative collars */}
+
+            <instancedMesh
+                ref={collarRef}
+                args={[
+                    COLLAR_GEOMETRY,
+                    COLLAR_MATERIAL,
+                    CANDLE_INSTANCES.collars.length,
+                ]}
+                castShadow={false}
+                receiveShadow={false}
+            />
+
+            {/* 24 ivory candles */}
+
+            <instancedMesh
+                ref={candleRef}
+                args={[
+                    CANDLE_GEOMETRY,
+                    CANDLE_MATERIAL,
+                    CANDLE_INSTANCES.candles.length,
+                ]}
+                castShadow={false}
+                receiveShadow={false}
+            />
+
+            {/* 24 wicks */}
+
+            <instancedMesh
+                ref={wickRef}
+                args={[
+                    WICK_GEOMETRY,
+                    WICK_MATERIAL,
+                    CANDLE_INSTANCES.wicks.length,
+                ]}
+                castShadow={false}
+                receiveShadow={false}
+            />
+
+            {/* 24 emissive flames */}
+
+            <instancedMesh
+                ref={flameRef}
+                args={[
+                    FLAME_GEOMETRY,
+                    FLAME_MATERIAL,
+                    CANDLE_INSTANCES.flames.length,
+                ]}
+                castShadow={false}
+                receiveShadow={false}
+            />
+
+            {/* 24 lightweight glass sleeves */}
+
+            <instancedMesh
+                ref={glassRef}
+                args={[
+                    GLASS_GEOMETRY,
+                    GLASS_MATERIAL,
+                    CANDLE_INSTANCES.glasses.length,
+                ]}
+                castShadow={false}
+                receiveShadow={false}
+            />
+
+            {/* 48 gold glass trims */}
+
+            <instancedMesh
+                ref={trimRef}
+                args={[
+                    TRIM_GEOMETRY,
+                    GOLD_MATERIAL,
+                    CANDLE_INSTANCES.trims.length,
+                ]}
+                castShadow={false}
+                receiveShadow={false}
+            />
+
+        </group>
+    );
+}
+
+// ======================================================
+// MAIN CANDLE ENVIRONMENT
+// ======================================================
+
+export function RoyalHurricaneCandles() {
+    return (
+        <group
+            name="royal-hurricane-candle-clusters"
+            dispose={null}
+        >
+            <InstancedCandleDetails />
         </group>
     );
 }

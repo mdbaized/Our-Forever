@@ -1,7 +1,33 @@
 
-import { InvitationScene } from '../../scenes/Invitation/InvitationScene';
-import { GrandEntranceScene } from '../../scenes/GrandEntrance/GrandEntranceScene';
+import { lazy } from 'react';
+
 import { PlaceholderChapterScene } from '../../scenes/shared/PlaceholderChapterScene';
+
+// ======================================================
+// LAZY-LOADED 3D SCENES
+// ======================================================
+
+const InvitationScene = lazy(() =>
+    import('../../scenes/Invitation/InvitationScene').then((module) => ({
+        default: module.InvitationScene,
+    }))
+);
+
+const GrandEntranceScene = lazy(() =>
+    import('../../scenes/GrandEntrance/GrandEntranceScene').then((module) => ({
+        default: module.GrandEntranceScene,
+    }))
+);
+
+const SpecialMessageScene = lazy(() =>
+    import('../../scenes/SpecialMessage/SpecialMessageScene').then((module) => ({
+        default: module.SpecialMessageScene,
+    }))
+);
+
+// ======================================================
+// SCENE REGISTRY
+// ======================================================
 
 export const SCENE_REGISTRY = {
     invitation: {
@@ -15,8 +41,8 @@ export const SCENE_REGISTRY = {
     },
 
     'special-message': {
-        component: PlaceholderChapterScene,
-        type: 'placeholder',
+        component: SpecialMessageScene,
+        type: 'environment',
     },
 
     'love-story': {

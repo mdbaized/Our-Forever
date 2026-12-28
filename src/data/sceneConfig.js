@@ -1,9 +1,12 @@
+
 /**
  * Scene architecture configuration for the 8 connected chapters
  * inside one persistent 3D Canvas.
- *
- * Camera director keyframes and full 3D environments are reserved for later phases.
  */
+
+// ======================================================
+// CHAPTER CONFIGURATION
+// ======================================================
 
 export const CHAPTERS = [
   {
@@ -72,24 +75,37 @@ export const CHAPTERS = [
   },
 ];
 
+// ======================================================
+// CAMERA MODES
+// ======================================================
+
 export const CAMERA_MODES = [
   { id: 'hybrid', label: 'Hybrid' },
   { id: 'cinematic', label: 'Cinematic' },
   { id: 'explore', label: 'Explore' },
 ];
 
+// ======================================================
+// CANVAS PERFORMANCE CONFIGURATION
+// ======================================================
+
 export const CANVAS_CONFIG = {
-  dpr: [1, 2],
+  // Limit maximum rendering resolution to reduce GPU workload.
+  // R3F clamps device pixel ratio between 1 and 1.5.
+  dpr: [1, 1.5],
+
   camera: {
     fov: 38,
     near: 0.1,
     far: 120,
     position: [0, 0.25, 7.5],
   },
+
   gl: {
     antialias: true,
     alpha: false,
     powerPreference: 'high-performance',
   },
+
   background: '#070708',
 };

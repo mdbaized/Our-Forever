@@ -13,9 +13,9 @@ export const CAMERA_PRESETS = {
     },
 
     'special-message': {
-        position: [0, 0.3, 5.5],
-        target: [0, 0, 0],
-        fov: 35,
+        position: [0, 0.35, 6.5],
+        target: [0, 0.15, 0],
+        fov: 38,
     },
 
     'love-story': {

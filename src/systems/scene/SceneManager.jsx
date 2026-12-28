@@ -1,4 +1,6 @@
 
+import { Suspense } from 'react';
+
 import { useExperienceStore } from '../../store/experienceStore';
 import { CHAPTERS } from '../../data/sceneConfig';
 import { SCENE_REGISTRY } from './sceneRegistry';
@@ -9,8 +11,9 @@ import { SCENE_REGISTRY } from './sceneRegistry';
  * Responsibilities:
  * - Read active chapter from Zustand
  * - Find the corresponding scene
- * - Render the selected 3D environment
+ * - Lazy-load the selected 3D scene
  * - Keep the main Canvas persistent
+ * - Keep shared Canvas components mounted
  */
 
 export function SceneManager() {
@@ -33,8 +36,18 @@ export function SceneManager() {
     const ActiveScene = sceneConfig.component;
 
     return (
-        <group key={chapter.id} name={`scene-${chapter.id}`}>
-            <ActiveScene chapter={chapter} />
+        <group
+            key={chapter.id}
+            name={`scene-${chapter.id}`}
+        >
+            {/* 
+        Only the active scene is inside this Suspense boundary.
+        Canvas, CameraController and AmbientBackdrop remain active.
+      */}
+
+            <Suspense fallback={null}>
+                <ActiveScene chapter={chapter} />
+            </Suspense>
         </group>
     );
 }
