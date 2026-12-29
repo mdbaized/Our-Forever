@@ -18,10 +18,16 @@ export function SceneManager() {
     const isMemoriesChapter =
         chapter.id === 'memories';
 
+    const isLoveLetterChapter =
+        chapter.id === 'love-letter';
+
     const [hasVisitedLoveStory, setHasVisitedLoveStory] =
         useState(false);
 
     const [hasVisitedMemories, setHasVisitedMemories] =
+        useState(false);
+
+    const [hasVisitedLoveLetter, setHasVisitedLoveLetter] =
         useState(false);
 
     // Remember Chapter IV after its first visit.
@@ -38,8 +44,15 @@ export function SceneManager() {
         }
     }, [isMemoriesChapter]);
 
+    // Remember Chapter VI after its first visit.
+    useEffect(() => {
+        if (isLoveLetterChapter) {
+            setHasVisitedLoveLetter(true);
+        }
+    }, [isLoveLetterChapter]);
+
     const isPersistentChapter =
-        isLoveStoryChapter || isMemoriesChapter;
+        isLoveStoryChapter || isMemoriesChapter || isLoveLetterChapter;
 
     const sceneConfig = SCENE_REGISTRY[chapter.id];
 
@@ -58,6 +71,9 @@ export function SceneManager() {
 
     const MemoriesScene =
         SCENE_REGISTRY['memories']?.component;
+
+    const LoveLetterScene =
+        SCENE_REGISTRY['love-letter']?.component;
 
     return (
         <>
@@ -115,6 +131,27 @@ export function SceneManager() {
                             <MemoriesScene
                                 chapter={CHAPTERS[4]}
                                 active={isMemoriesChapter}
+                            />
+                        </Suspense>
+                    </group>
+                )}
+
+            {/* ======================================
+                CHAPTER VI — LOVE LETTER
+                Persistent after first visit.
+            ====================================== */}
+
+            {(isLoveLetterChapter || hasVisitedLoveLetter) &&
+                LoveLetterScene && (
+                    <group
+                        key="love-letter-keep-alive"
+                        name="scene-love-letter-persistent"
+                        visible={isLoveLetterChapter}
+                    >
+                        <Suspense fallback={null}>
+                            <LoveLetterScene
+                                chapter={CHAPTERS[5]}
+                                active={isLoveLetterChapter}
                             />
                         </Suspense>
                     </group>

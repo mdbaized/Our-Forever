@@ -33,6 +33,12 @@ const MemoriesScene = lazy(() =>
     }))
 );
 
+const LoveLetterScene = lazy(() =>
+    import('../../scenes/LoveLetter/LoveLetterScene').then((module) => ({
+        default: module.LoveLetterScene,
+    }))
+);
+
 export const SCENE_REGISTRY = {
     invitation: {
         component: InvitationScene,
@@ -60,8 +66,8 @@ export const SCENE_REGISTRY = {
     },
 
     'love-letter': {
-        component: PlaceholderChapterScene,
-        type: 'placeholder',
+        component: LoveLetterScene,
+        type: 'environment',
     },
 
     'hidden-surprise': {

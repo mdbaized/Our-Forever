@@ -14,6 +14,7 @@ import { ChapterMenu } from '../components/navigation/ChapterMenu';
 import { ControlPanel } from '../components/controls/ControlPanel';
 
 import { animationManager } from '../systems/animation/animationManager';
+import { LoveLetterOverlay } from '../scenes/LoveLetter/components/LoveLetterOverlay';
 
 // ======================================================
 // ORNAMENTAL SVG DIVIDER
@@ -350,6 +351,7 @@ export function Experience() {
   const isSpecialMessageChapter = currentChapter === 2;
   const isLoveStoryChapter = currentChapter === 3;
   const isMemoriesChapter = currentChapter === 4;
+  const isLoveLetterChapter = currentChapter === 5;
 
   return (
     <main className="relative isolate h-full min-h-dvh w-full overflow-hidden bg-obsidian text-ivory">
@@ -366,6 +368,12 @@ export function Experience() {
         <MemoriesEditorialHeader />
       )}
 
+      {/* CHAPTER VI — LOVE LETTER OVERLAY */}
+
+      {isLoveLetterChapter && (
+        <LoveLetterOverlay isLoading={isLoading} />
+      )}
+
       {/* AMBIENT VIGNETTE */}
 
       <div
@@ -378,7 +386,8 @@ export function Experience() {
       {!isInvitationChapter &&
         !isSpecialMessageChapter &&
         !isLoveStoryChapter &&
-        !isMemoriesChapter && (
+        !isMemoriesChapter &&
+        !isLoveLetterChapter && (
           <section
             className="absolute inset-0 z-10 flex w-full flex-col items-center justify-center overflow-hidden pointer-events-none"
             style={{

@@ -31,9 +31,9 @@ export const CAMERA_PRESETS = {
     },
 
     'love-letter': {
-        position: [0, 0.5, 5],
-        target: [0, 0, 0],
-        fov: 34,
+        position: [0, 1.38, 3.75],
+        target: [0, -0.18, 0],
+        fov: 36,
     },
 
     'hidden-surprise': {
