@@ -15,6 +15,7 @@ import { ControlPanel } from '../components/controls/ControlPanel';
 
 import { animationManager } from '../systems/animation/animationManager';
 import { LoveLetterOverlay } from '../scenes/LoveLetter/components/LoveLetterOverlay';
+import { SurpriseOverlay } from '../scenes/HiddenSurprise/components/SurpriseOverlay';
 
 // ======================================================
 // ORNAMENTAL SVG DIVIDER
@@ -352,6 +353,7 @@ export function Experience() {
   const isLoveStoryChapter = currentChapter === 3;
   const isMemoriesChapter = currentChapter === 4;
   const isLoveLetterChapter = currentChapter === 5;
+  const isHiddenSurpriseChapter = currentChapter === 6;
 
   return (
     <main className="relative isolate h-full min-h-dvh w-full overflow-hidden bg-obsidian text-ivory">
@@ -374,6 +376,12 @@ export function Experience() {
         <LoveLetterOverlay isLoading={isLoading} />
       )}
 
+      {/* CHAPTER VII — HIDDEN SURPRISE OVERLAY */}
+
+      {isHiddenSurpriseChapter && (
+        <SurpriseOverlay isLoading={isLoading} />
+      )}
+
       {/* AMBIENT VIGNETTE */}
 
       <div
@@ -387,7 +395,8 @@ export function Experience() {
         !isSpecialMessageChapter &&
         !isLoveStoryChapter &&
         !isMemoriesChapter &&
-        !isLoveLetterChapter && (
+        !isLoveLetterChapter &&
+        !isHiddenSurpriseChapter && (
           <section
             className="absolute inset-0 z-10 flex w-full flex-col items-center justify-center overflow-hidden pointer-events-none"
             style={{

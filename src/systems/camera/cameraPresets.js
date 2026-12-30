@@ -37,9 +37,9 @@ export const CAMERA_PRESETS = {
     },
 
     'hidden-surprise': {
-        position: [0, 1, 8],
-        target: [0, 0, 0],
-        fov: 38,
+        position: [0, 0.52, 5.65],
+        target: [0.1, 0.12, -3.1],
+        fov: 43,
     },
 
     forever: {

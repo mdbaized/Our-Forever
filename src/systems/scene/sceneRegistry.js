@@ -39,6 +39,12 @@ const LoveLetterScene = lazy(() =>
     }))
 );
 
+const HiddenSurpriseScene = lazy(() =>
+    import('../../scenes/HiddenSurprise/HiddenSurpriseScene').then((module) => ({
+        default: module.HiddenSurpriseScene,
+    }))
+);
+
 export const SCENE_REGISTRY = {
     invitation: {
         component: InvitationScene,
@@ -71,8 +77,8 @@ export const SCENE_REGISTRY = {
     },
 
     'hidden-surprise': {
-        component: PlaceholderChapterScene,
-        type: 'placeholder',
+        component: HiddenSurpriseScene,
+        type: 'environment',
     },
 
     forever: {

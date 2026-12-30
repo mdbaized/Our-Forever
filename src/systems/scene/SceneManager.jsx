@@ -21,6 +21,9 @@ export function SceneManager() {
     const isLoveLetterChapter =
         chapter.id === 'love-letter';
 
+    const isHiddenSurpriseChapter =
+        chapter.id === 'hidden-surprise';
+
     const [hasVisitedLoveStory, setHasVisitedLoveStory] =
         useState(false);
 
@@ -28,6 +31,9 @@ export function SceneManager() {
         useState(false);
 
     const [hasVisitedLoveLetter, setHasVisitedLoveLetter] =
+        useState(false);
+
+    const [hasVisitedHiddenSurprise, setHasVisitedHiddenSurprise] =
         useState(false);
 
     // Remember Chapter IV after its first visit.
@@ -51,8 +57,18 @@ export function SceneManager() {
         }
     }, [isLoveLetterChapter]);
 
+    // Remember Chapter VII after its first visit.
+    useEffect(() => {
+        if (isHiddenSurpriseChapter) {
+            setHasVisitedHiddenSurprise(true);
+        }
+    }, [isHiddenSurpriseChapter]);
+
     const isPersistentChapter =
-        isLoveStoryChapter || isMemoriesChapter || isLoveLetterChapter;
+        isLoveStoryChapter ||
+        isMemoriesChapter ||
+        isLoveLetterChapter ||
+        isHiddenSurpriseChapter;
 
     const sceneConfig = SCENE_REGISTRY[chapter.id];
 
@@ -74,6 +90,9 @@ export function SceneManager() {
 
     const LoveLetterScene =
         SCENE_REGISTRY['love-letter']?.component;
+
+    const HiddenSurpriseScene =
+        SCENE_REGISTRY['hidden-surprise']?.component;
 
     return (
         <>
@@ -152,6 +171,27 @@ export function SceneManager() {
                             <LoveLetterScene
                                 chapter={CHAPTERS[5]}
                                 active={isLoveLetterChapter}
+                            />
+                        </Suspense>
+                    </group>
+                )}
+
+            {/* ======================================
+                CHAPTER VII — HIDDEN SURPRISE
+                Persistent after first visit.
+            ====================================== */}
+
+            {(isHiddenSurpriseChapter || hasVisitedHiddenSurprise) &&
+                HiddenSurpriseScene && (
+                    <group
+                        key="hidden-surprise-keep-alive"
+                        name="scene-hidden-surprise-persistent"
+                        visible={isHiddenSurpriseChapter}
+                    >
+                        <Suspense fallback={null}>
+                            <HiddenSurpriseScene
+                                chapter={CHAPTERS[6]}
+                                active={isHiddenSurpriseChapter}
                             />
                         </Suspense>
                     </group>
