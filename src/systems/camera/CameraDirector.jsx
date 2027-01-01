@@ -1,4 +1,3 @@
-
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 
@@ -21,7 +20,18 @@ export function CameraDirector({ controlsRef }) {
         (state) => state.cameraOwner
     );
 
+    const hasEnteredStory = useExperienceStore(
+        (state) => state.hasEnteredStory
+    );
+
+    const chapter = CHAPTERS[currentChapter] ?? CHAPTERS[0];
+
+    const isForeverChapter = chapter.id === 'forever';
+
     useEffect(() => {
+        // Stop previous camera animation
+        animationManager.killTimeline('camera-director');
+
         const controls = controlsRef?.current;
 
         if (!controls) {
@@ -29,26 +39,34 @@ export function CameraDirector({ controlsRef }) {
             return;
         }
 
-        // Always keep manual controls available
-        controls.enabled = CAMERA_CONFIG.manual.enabled;
-
-        // Stop cinematic animation during manual control
-        if (cameraOwner !== 'cinematic') {
-            animationManager.killTimeline('camera-director');
+        // Welcome scene owns the camera before story entry.
+        // Do not animate Chapter I camera during welcome.
+        if (!hasEnteredStory) {
             return;
         }
 
-        const chapter = CHAPTERS[currentChapter] ?? CHAPTERS[0];
+        // Chapter VIII manages its own camera.
+        if (isForeverChapter) {
+            return;
+        }
+
+        // Respect manual camera ownership.
+        if (cameraOwner !== 'cinematic') {
+            return;
+        }
+
         const preset = CAMERA_PRESETS[chapter.id];
 
         if (!preset) {
-            console.warn(`Camera preset not found: ${chapter.id}`);
+            console.warn(
+                `Camera preset not found: ${chapter.id}`
+            );
             return;
         }
 
-        const duration = CAMERA_CONFIG.cinematic.transitionDuration;
+        const duration =
+            CAMERA_CONFIG.cinematic.transitionDuration;
 
-        // Create managed camera timeline
         const timeline = animationManager.createTimeline(
             'camera-director',
             {
@@ -63,7 +81,7 @@ export function CameraDirector({ controlsRef }) {
             }
         );
 
-        // Animate camera position
+        // Camera position
         timeline.to(
             camera.position,
             {
@@ -78,7 +96,7 @@ export function CameraDirector({ controlsRef }) {
             0
         );
 
-        // Animate camera target
+        // Camera target
         timeline.to(
             controls.target,
             {
@@ -93,7 +111,7 @@ export function CameraDirector({ controlsRef }) {
             0
         );
 
-        // Animate camera FOV
+        // Camera field of view
         timeline.to(
             camera,
             {
@@ -106,20 +124,21 @@ export function CameraDirector({ controlsRef }) {
             0
         );
 
-        // Cleanup previous animation
         return () => {
             animationManager.killTimeline('camera-director');
-
-            // Do not disable OrbitControls here
-            controls.enabled = CAMERA_CONFIG.manual.enabled;
         };
 
     }, [
         camera,
         currentChapter,
+        chapter.id,
         cameraOwner,
+        isForeverChapter,
         controlsRef,
+        hasEnteredStory,
     ]);
 
     return null;
 }
+
+export default CameraDirector;

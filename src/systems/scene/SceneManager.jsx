@@ -1,201 +1,237 @@
-
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useThree } from '@react-three/fiber';
 
 import { useExperienceStore } from '../../store/experienceStore';
 import { CHAPTERS } from '../../data/sceneConfig';
 import { SCENE_REGISTRY } from './sceneRegistry';
 
+import { AnniversaryIntroScene } from '../../scenes/Welcome/AnniversaryIntroScene';
+
+// ======================================================
+// SCENE MANAGER
+// One persistent Canvas for Welcome + Chapters I–VIII
+// ======================================================
+
 export function SceneManager() {
+    // ==================================================
+    // ZUSTAND STATES
+    // ==================================================
+
     const currentChapter = useExperienceStore(
         (state) => state.currentChapter
     );
 
-    const chapter = CHAPTERS[currentChapter] ?? CHAPTERS[0];
+    const isLoading = useExperienceStore(
+        (state) => state.isLoading
+    );
 
-    const isLoveStoryChapter =
-        chapter.id === 'love-story';
+    const hasEnteredStory = useExperienceStore(
+        (state) => state.hasEnteredStory
+    );
 
-    const isMemoriesChapter =
-        chapter.id === 'memories';
+    // ==================================================
+    // THREE.JS CONTEXT
+    // ==================================================
 
-    const isLoveLetterChapter =
-        chapter.id === 'love-letter';
+    const { gl, scene, camera } = useThree();
 
-    const isHiddenSurpriseChapter =
-        chapter.id === 'hidden-surprise';
+    const activeChapter =
+        CHAPTERS[currentChapter] ?? CHAPTERS[0];
 
-    const [hasVisitedLoveStory, setHasVisitedLoveStory] =
-        useState(false);
+    // ==================================================
+    // CHAPTER MOUNTING SYSTEM
+    // ==================================================
 
-    const [hasVisitedMemories, setHasVisitedMemories] =
-        useState(false);
+    const [mountedChapters, setMountedChapters] = useState(
+        () => new Set([activeChapter.id])
+    );
 
-    const [hasVisitedLoveLetter, setHasVisitedLoveLetter] =
-        useState(false);
+    const [warmingChapters, setWarmingChapters] = useState(
+        () => new Set()
+    );
 
-    const [hasVisitedHiddenSurprise, setHasVisitedHiddenSurprise] =
-        useState(false);
+    // Remember chapters whose shaders have been warmed.
+    const warmedRef = useRef(new Set([activeChapter.id]));
 
-    // Remember Chapter IV after its first visit.
+    // ==================================================
+    // ENSURE ACTIVE CHAPTER IS MOUNTED
+    // ==================================================
+
     useEffect(() => {
-        if (isLoveStoryChapter) {
-            setHasVisitedLoveStory(true);
-        }
-    }, [isLoveStoryChapter]);
+        // Do not activate chapter scenes during welcome.
+        if (!hasEnteredStory) return;
 
-    // Remember Chapter V after its first visit.
+        setMountedChapters((prev) => {
+            if (prev.has(activeChapter.id)) {
+                return prev;
+            }
+
+            const next = new Set(prev);
+            next.add(activeChapter.id);
+
+            return next;
+        });
+
+        warmedRef.current.add(activeChapter.id);
+
+    }, [
+        activeChapter.id,
+        hasEnteredStory,
+    ]);
+
+    // ==================================================
+    // GPU SHADER PRE-COMPILATION
+    // Start only after entering the story.
+    // ==================================================
+
     useEffect(() => {
-        if (isMemoriesChapter) {
-            setHasVisitedMemories(true);
+        // Prevent chapter preloading during welcome/loading.
+        if (isLoading || !hasEnteredStory) {
+            return;
         }
-    }, [isMemoriesChapter]);
 
-    // Remember Chapter VI after its first visit.
-    useEffect(() => {
-        if (isLoveLetterChapter) {
-            setHasVisitedLoveLetter(true);
-        }
-    }, [isLoveLetterChapter]);
+        const timers = [];
 
-    // Remember Chapter VII after its first visit.
-    useEffect(() => {
-        if (isHiddenSurpriseChapter) {
-            setHasVisitedHiddenSurprise(true);
-        }
-    }, [isHiddenSurpriseChapter]);
+        CHAPTERS.forEach((chap, idx) => {
+            // Skip already warmed chapters.
+            if (warmedRef.current.has(chap.id)) {
+                return;
+            }
 
-    const isPersistentChapter =
-        isLoveStoryChapter ||
-        isMemoriesChapter ||
-        isLoveLetterChapter ||
-        isHiddenSurpriseChapter;
+            // ------------------------------------------
+            // STEP 1: Mount chapter for shader warmup
+            // ------------------------------------------
 
-    const sceneConfig = SCENE_REGISTRY[chapter.id];
+            const mountTimer = window.setTimeout(() => {
+                setMountedChapters((prev) => {
+                    const next = new Set(prev);
+                    next.add(chap.id);
 
-    if (!sceneConfig) {
-        console.warn(
-            `Scene not registered for chapter: ${chapter.id}`
+                    return next;
+                });
+
+                setWarmingChapters((prev) => {
+                    const next = new Set(prev);
+                    next.add(chap.id);
+
+                    return next;
+                });
+
+                // --------------------------------------
+                // STEP 2: Compile shaders
+                // --------------------------------------
+
+                const finishTimer = window.setTimeout(() => {
+                    try {
+                        gl.compile(scene, camera);
+                    } catch (error) {
+                        // Ignore shader compilation errors
+                        // if textures are still loading.
+                        console.warn(
+                            `Shader warmup skipped: ${chap.id}`,
+                            error
+                        );
+                    }
+
+                    warmedRef.current.add(chap.id);
+
+                    setWarmingChapters((prev) => {
+                        const next = new Set(prev);
+                        next.delete(chap.id);
+
+                        return next;
+                    });
+
+                }, 120);
+
+                timers.push(finishTimer);
+
+            }, (idx + 1) * 350);
+
+            timers.push(mountTimer);
+        });
+
+        // ----------------------------------------------
+        // CLEANUP PENDING TIMERS
+        // ----------------------------------------------
+
+        return () => {
+            timers.forEach((timerId) => {
+                window.clearTimeout(timerId);
+            });
+        };
+
+    }, [
+        isLoading,
+        hasEnteredStory,
+        gl,
+        scene,
+        camera,
+    ]);
+
+    // ==================================================
+    // GRAND OPENING — ANNIVERSARY WELCOME SCENE
+    // ==================================================
+
+    if (!hasEnteredStory) {
+        return (
+            <group
+                key="anniversary-welcome-scene"
+                name="scene-anniversary-welcome"
+            >
+                <Suspense fallback={null}>
+                    <AnniversaryIntroScene active />
+                </Suspense>
+            </group>
         );
-
-        return null;
     }
 
-    const ActiveScene = sceneConfig.component;
-
-    const LoveStoryScene =
-        SCENE_REGISTRY['love-story']?.component;
-
-    const MemoriesScene =
-        SCENE_REGISTRY['memories']?.component;
-
-    const LoveLetterScene =
-        SCENE_REGISTRY['love-letter']?.component;
-
-    const HiddenSurpriseScene =
-        SCENE_REGISTRY['hidden-surprise']?.component;
+    // ==================================================
+    // MAIN STORY — CHAPTERS I–VIII
+    // ==================================================
 
     return (
         <>
-            {/* ======================================
-                ORDINARY CHAPTER SCENES
-            ====================================== */}
+            {CHAPTERS.map((chap) => {
+                // Skip chapters not mounted yet.
+                if (!mountedChapters.has(chap.id)) {
+                    return null;
+                }
 
-            {!isPersistentChapter && (
-                <group
-                    key={chapter.id}
-                    name={`scene-${chapter.id}`}
-                >
-                    <Suspense fallback={null}>
-                        <ActiveScene
-                            chapter={chapter}
-                        />
-                    </Suspense>
-                </group>
-            )}
+                // Get registered scene component.
+                const entry = SCENE_REGISTRY[chap.id];
 
-            {/* ======================================
-                CHAPTER IV — LOVE STORY
-                Persistent after first visit.
-            ====================================== */}
+                if (!entry?.component) {
+                    return null;
+                }
 
-            {(isLoveStoryChapter || hasVisitedLoveStory) &&
-                LoveStoryScene && (
+                const SceneComponent = entry.component;
+
+                // Determine active chapter.
+                const isActive =
+                    activeChapter.id === chap.id;
+
+                // Determine GPU warmup state.
+                const isWarming =
+                    !isActive &&
+                    warmingChapters.has(chap.id);
+
+                return (
                     <group
-                        key="love-story-keep-alive"
-                        name="scene-love-story-persistent"
-                        visible={isLoveStoryChapter}
+                        key={`${chap.id}-keep-alive`}
+                        name={`scene-${chap.id}-persistent`}
+                        visible={isActive || isWarming}
+                        scale={isWarming ? 0.0001 : 1}
                     >
                         <Suspense fallback={null}>
-                            <LoveStoryScene
-                                chapter={CHAPTERS[3]}
-                                active={isLoveStoryChapter}
+                            <SceneComponent
+                                chapter={chap}
+                                active={isActive}
                             />
                         </Suspense>
                     </group>
-                )}
-
-            {/* ======================================
-                CHAPTER V — GOLDEN HELIX MEMORIES
-                Persistent after first visit.
-            ====================================== */}
-
-            {(isMemoriesChapter || hasVisitedMemories) &&
-                MemoriesScene && (
-                    <group
-                        key="memories-keep-alive"
-                        name="scene-memories-persistent"
-                        visible={isMemoriesChapter}
-                    >
-                        <Suspense fallback={null}>
-                            <MemoriesScene
-                                chapter={CHAPTERS[4]}
-                                active={isMemoriesChapter}
-                            />
-                        </Suspense>
-                    </group>
-                )}
-
-            {/* ======================================
-                CHAPTER VI — LOVE LETTER
-                Persistent after first visit.
-            ====================================== */}
-
-            {(isLoveLetterChapter || hasVisitedLoveLetter) &&
-                LoveLetterScene && (
-                    <group
-                        key="love-letter-keep-alive"
-                        name="scene-love-letter-persistent"
-                        visible={isLoveLetterChapter}
-                    >
-                        <Suspense fallback={null}>
-                            <LoveLetterScene
-                                chapter={CHAPTERS[5]}
-                                active={isLoveLetterChapter}
-                            />
-                        </Suspense>
-                    </group>
-                )}
-
-            {/* ======================================
-                CHAPTER VII — HIDDEN SURPRISE
-                Persistent after first visit.
-            ====================================== */}
-
-            {(isHiddenSurpriseChapter || hasVisitedHiddenSurprise) &&
-                HiddenSurpriseScene && (
-                    <group
-                        key="hidden-surprise-keep-alive"
-                        name="scene-hidden-surprise-persistent"
-                        visible={isHiddenSurpriseChapter}
-                    >
-                        <Suspense fallback={null}>
-                            <HiddenSurpriseScene
-                                chapter={CHAPTERS[6]}
-                                active={isHiddenSurpriseChapter}
-                            />
-                        </Suspense>
-                    </group>
-                )}
+                );
+            })}
         </>
     );
 }

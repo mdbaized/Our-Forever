@@ -1,5 +1,5 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BackgroundMusic } from '../components/audio/BackgroundMusic';
 import { motion } from 'framer-motion';
 
 import { anniversaryData } from '../data/anniversaryData';
@@ -14,8 +14,12 @@ import { ChapterMenu } from '../components/navigation/ChapterMenu';
 import { ControlPanel } from '../components/controls/ControlPanel';
 
 import { animationManager } from '../systems/animation/animationManager';
+
 import { LoveLetterOverlay } from '../scenes/LoveLetter/components/LoveLetterOverlay';
 import { SurpriseOverlay } from '../scenes/HiddenSurprise/components/SurpriseOverlay';
+import { ForeverOverlay } from '../scenes/Forever/components/ForeverOverlay';
+
+import { AnniversaryWelcomeOverlay } from '../scenes/Welcome/AnniversaryWelcomeOverlay';
 
 // ======================================================
 // ORNAMENTAL SVG DIVIDER
@@ -281,27 +285,68 @@ function MemoriesEditorialHeader() {
 // ======================================================
 
 export function Experience() {
+  const musicRef = useRef(null);
   const [canvasReady, setCanvasReady] = useState(false);
   const [progress, setProgress] = useState(20);
 
-  // Zustand states.
+  // ==================================================
+  // ZUSTAND STATES
+  // ==================================================
 
-  const isLoading = useExperienceStore((s) => s.isLoading);
-  const setIsLoading = useExperienceStore((s) => s.setIsLoading);
-  const currentChapter = useExperienceStore((s) => s.currentChapter);
-  const isPaused = useExperienceStore((s) => s.isPaused);
+  const isLoading = useExperienceStore(
+    (s) => s.isLoading
+  );
 
-  // Keyboard shortcuts.
+  const setIsLoading = useExperienceStore(
+    (s) => s.setIsLoading
+  );
+
+  const currentChapter = useExperienceStore(
+    (s) => s.currentChapter
+  );
+
+  const isPaused = useExperienceStore(
+    (s) => s.isPaused
+  );
+
+  // Grand Opening Welcome Gate.
+  const hasEnteredStory = useExperienceStore(
+    (s) => s.hasEnteredStory
+  );
+
+  // ==================================================
+  // DEBUG — TEMPORARY GATE CHECK
+  // ==================================================
+
+  useEffect(() => {
+    console.log('[EXPERIENCE GATE]', {
+      hasEnteredStory,
+      currentChapter,
+      isLoading,
+    });
+  }, [
+    hasEnteredStory,
+    currentChapter,
+    isLoading,
+  ]);
+
+  // ==================================================
+  // KEYBOARD SHORTCUTS
+  // ==================================================
 
   useExperienceShortcuts();
 
-  // GSAP pause / resume.
+  // ==================================================
+  // GSAP PAUSE / RESUME
+  // ==================================================
 
   useEffect(() => {
     animationManager.setPaused(isPaused);
   }, [isPaused]);
 
-  // Loading progress.
+  // ==================================================
+  // LOADING PROGRESS
+  // ==================================================
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -323,7 +368,9 @@ export function Experience() {
     return () => window.clearInterval(timer);
   }, [canvasReady]);
 
-  // Loading fallback.
+  // ==================================================
+  // LOADING FALLBACK
+  // ==================================================
 
   useEffect(() => {
     const fallback = window.setTimeout(() => {
@@ -333,7 +380,9 @@ export function Experience() {
     return () => window.clearTimeout(fallback);
   }, []);
 
-  // Finish loading.
+  // ==================================================
+  // FINISH LOADING
+  // ==================================================
 
   useEffect(() => {
     if (progress >= 100) {
@@ -345,7 +394,9 @@ export function Experience() {
     }
   }, [progress, setIsLoading]);
 
-  // Chapter conditions.
+  // ==================================================
+  // CHAPTER CONDITIONS
+  // ==================================================
 
   const isInvitationChapter = currentChapter === 0;
   const isGrandEntranceChapter = currentChapter === 1;
@@ -354,49 +405,85 @@ export function Experience() {
   const isMemoriesChapter = currentChapter === 4;
   const isLoveLetterChapter = currentChapter === 5;
   const isHiddenSurpriseChapter = currentChapter === 6;
+  const isForeverChapter = currentChapter === 7;
+
+  // ==================================================
+  // RENDER
+  // ==================================================
 
   return (
     <main className="relative isolate h-full min-h-dvh w-full overflow-hidden bg-obsidian text-ivory">
 
-      {/* 3D EXPERIENCE CANVAS */}
+      {/* ==================================================
+          3D EXPERIENCE CANVAS
+          Keep this Canvas mounted permanently.
+          ================================================== */}
 
       <ExperienceCanvas
         onReady={() => setCanvasReady(true)}
       />
+      {/* GLOBAL BACKGROUND MUSIC */}
 
-      {/* CHAPTER V HEADER — OUTSIDE THREE.JS */}
+      <BackgroundMusic
+        ref={musicRef}
+        isLoading={isLoading}
+      />
 
-      {isMemoriesChapter && (
+      {/* ==================================================
+          CHAPTER V HEADER
+          ================================================== */}
+
+      {hasEnteredStory && isMemoriesChapter && (
         <MemoriesEditorialHeader />
       )}
 
-      {/* CHAPTER VI — LOVE LETTER OVERLAY */}
+      {/* ==================================================
+          CHAPTER VI — LOVE LETTER OVERLAY
+          ================================================== */}
 
-      {isLoveLetterChapter && (
+      {hasEnteredStory && isLoveLetterChapter && (
         <LoveLetterOverlay isLoading={isLoading} />
       )}
 
-      {/* CHAPTER VII — HIDDEN SURPRISE OVERLAY */}
+      {/* ==================================================
+          CHAPTER VII — HIDDEN SURPRISE OVERLAY
+          ================================================== */}
 
-      {isHiddenSurpriseChapter && (
+      {hasEnteredStory && isHiddenSurpriseChapter && (
         <SurpriseOverlay isLoading={isLoading} />
       )}
 
-      {/* AMBIENT VIGNETTE */}
+      {/* ==================================================
+          CHAPTER VIII — FOREVER OVERLAY
+          ================================================== */}
 
-      <div
-        className="fixed inset-0 z-5 ambient-vignette pointer-events-none"
-        aria-hidden="true"
-      />
+      {hasEnteredStory && isForeverChapter && (
+        <ForeverOverlay isLoading={isLoading} />
+      )}
 
-      {/* GENERAL CHAPTER HERO */}
+      {/* ==================================================
+          AMBIENT VIGNETTE
+          ================================================== */}
 
-      {!isInvitationChapter &&
+      {hasEnteredStory && (
+        <div
+          className="fixed inset-0 z-5 ambient-vignette pointer-events-none"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* ==================================================
+          GENERAL CHAPTER HERO
+          ================================================== */}
+
+      {hasEnteredStory &&
+        !isInvitationChapter &&
         !isSpecialMessageChapter &&
         !isLoveStoryChapter &&
         !isMemoriesChapter &&
         !isLoveLetterChapter &&
-        !isHiddenSurpriseChapter && (
+        !isHiddenSurpriseChapter &&
+        !isForeverChapter && (
           <section
             className="absolute inset-0 z-10 flex w-full flex-col items-center justify-center overflow-hidden pointer-events-none"
             style={{
@@ -421,7 +508,10 @@ export function Experience() {
                 duration: 1,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className={`flex w-full min-w-0 max-w-3xl flex-col items-center justify-center text-center ${isGrandEntranceChapter ? 'chapter-hero-vignette' : ''}`}
+              className={`flex w-full min-w-0 max-w-3xl flex-col items-center justify-center text-center ${isGrandEntranceChapter
+                ? 'chapter-hero-vignette'
+                : ''
+                }`}
               style={{
                 willChange: 'transform, opacity',
               }}
@@ -444,7 +534,10 @@ export function Experience() {
               />
 
               <p
-                className={`max-w-[90%] sm:max-w-xl font-serif-editorial italic leading-relaxed ${isGrandEntranceChapter ? 'text-soft-white/90' : 'text-soft-white/85'} tracking-[0.04em] sm:tracking-[0.06em] text-center`}
+                className={`max-w-[90%] sm:max-w-xl font-serif-editorial italic leading-relaxed ${isGrandEntranceChapter
+                  ? 'text-soft-white/90'
+                  : 'text-soft-white/85'
+                  } tracking-[0.04em] sm:tracking-[0.06em] text-center`}
                 style={{
                   fontSize: 'var(--text-tagline)',
                   textShadow: isGrandEntranceChapter
@@ -461,10 +554,10 @@ export function Experience() {
         )}
 
       {/* ==================================================
-                CHAPTER III — ROYAL OPEN HEIRLOOM BOOK
-            ================================================== */}
+          CHAPTER III — ROYAL OPEN HEIRLOOM BOOK
+          ================================================== */}
 
-      {isSpecialMessageChapter && (
+      {hasEnteredStory && isSpecialMessageChapter && (
         <section className="absolute inset-0 z-10 overflow-hidden pointer-events-none">
 
           {/* LEFT CANDLELIGHT AMBIANCE */}
@@ -626,24 +719,45 @@ export function Experience() {
         </section>
       )}
 
-      {/* TOP NAVIGATION — UNCHANGED */}
+      {/* ==================================================
+          NAVIGATION — ONLY AFTER STORY ENTRY
+          ================================================== */}
 
-      <NavigationHeader />
+      {hasEnteredStory && (
+        <>
+          <NavigationHeader />
 
-      {/* CHAPTER MENU — UNCHANGED */}
+          <ChapterMenu />
 
-      <ChapterMenu />
+          <ControlPanel />
+        </>
+      )}
 
-      {/* BOTTOM CONTROL PANEL — UNCHANGED */}
-
-      <ControlPanel />
-
-      {/* LOADING SCREEN */}
+      {/* ==================================================
+          LOADING SCREEN
+          ================================================== */}
 
       <LoadingScreen
         isVisible={isLoading}
         progress={progress}
       />
+
+      {/* ==================================================
+          ANNIVERSARY WELCOME OVERLAY
+
+          Keep mounted after loading so AnimatePresence
+          can perform its exit animation after story entry.
+          ================================================== */}
+
+      {/* GRAND OPENING ANNIVERSARY WELCOME */}
+
+      {!isLoading && (
+        <AnniversaryWelcomeOverlay
+          isLoading={isLoading}
+          onBegin={() => musicRef.current?.start()}
+        />
+      )}
+
     </main>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useRef, useCallback, useEffect } from 'react';
 import { OrbitControls } from '@react-three/drei';
 
@@ -14,42 +13,49 @@ export function CameraController() {
     const config = CAMERA_CONFIG.manual;
     const hybridConfig = CAMERA_CONFIG.hybrid;
 
+    const hasEnteredStory = useExperienceStore(
+        (state) => state.hasEnteredStory
+    );
+
     const setCameraOwner = useExperienceStore(
         (state) => state.setCameraOwner
     );
 
+    // Manual camera interaction starts
     const handleInteractionStart = useCallback(() => {
         if (!hybridConfig.manualOverride) return;
 
-        // Cancel any pending automatic resume
         if (resumeTimerRef.current) {
             window.clearTimeout(resumeTimerRef.current);
             resumeTimerRef.current = null;
         }
 
-        // Give camera control to the user
         setCameraOwner('manual');
-    }, [hybridConfig.manualOverride, setCameraOwner]);
+    }, [
+        hybridConfig.manualOverride,
+        setCameraOwner,
+    ]);
 
+    // Resume cinematic camera after interaction
     const handleInteractionEnd = useCallback(() => {
         if (!hybridConfig.resumeAfterInteraction) return;
 
-        // Clear previous resume timer
         if (resumeTimerRef.current) {
             window.clearTimeout(resumeTimerRef.current);
         }
 
-        // Return camera control after the configured delay
         resumeTimerRef.current = window.setTimeout(() => {
             setCameraOwner('cinematic');
             resumeTimerRef.current = null;
         }, hybridConfig.resumeDelay);
+
     }, [
         hybridConfig.resumeAfterInteraction,
         hybridConfig.resumeDelay,
         setCameraOwner,
     ]);
 
+    // Cleanup timer
     useEffect(() => {
         return () => {
             if (resumeTimerRef.current) {
@@ -60,26 +66,43 @@ export function CameraController() {
 
     return (
         <>
-            <CameraDirector controlsRef={controlsRef} />
+            {/* GLOBAL CAMERA CONTROLS */}
 
             <OrbitControls
                 ref={controlsRef}
                 makeDefault
-                enabled={config.enabled}
+
+                // Lock camera during anniversary welcome
+                enabled={
+                    config.enabled &&
+                    hasEnteredStory
+                }
+
                 enableRotate={config.enableRotate}
                 enableZoom={config.enableZoom}
                 enablePan={config.enablePan}
+
                 minDistance={config.minDistance}
                 maxDistance={config.maxDistance}
+
                 minPolarAngle={config.minPolarAngle}
                 maxPolarAngle={config.maxPolarAngle}
+
                 rotateSpeed={config.rotateSpeed}
                 zoomSpeed={config.zoomSpeed}
+
                 enableDamping
                 dampingFactor={0.08}
+
                 onStart={handleInteractionStart}
                 onEnd={handleInteractionEnd}
             />
+
+            {/* CINEMATIC CAMERA DIRECTOR */}
+
+            <CameraDirector controlsRef={controlsRef} />
         </>
     );
 }
+
+export default CameraController;

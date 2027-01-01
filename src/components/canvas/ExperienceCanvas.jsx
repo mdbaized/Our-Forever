@@ -1,4 +1,3 @@
-
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 
@@ -18,11 +17,19 @@ export function ExperienceCanvas({ onReady }) {
     >
       <CanvasErrorBoundary>
         <Canvas
-          dpr={CANVAS_CONFIG.dpr}
+          dpr={[1, 1.5]}
+          shadows={false}
           camera={CANVAS_CONFIG.camera}
-          gl={CANVAS_CONFIG.gl}
-          onCreated={({ gl }) => {
+          gl={{
+            powerPreference: 'high-performance',
+            antialias: true,
+            stencil: false,
+            depth: true,
+            ...(CANVAS_CONFIG.gl || {}),
+          }}
+          onCreated={({ gl, scene, camera }) => {
             gl.setClearColor(CANVAS_CONFIG.background, 1);
+            gl.compile(scene, camera);
 
             if (onReady) onReady();
           }}
@@ -33,7 +40,7 @@ export function ExperienceCanvas({ onReady }) {
             {/* Hybrid Camera System */}
             <CameraController />
 
-            {/* Dynamic Chapter Scene */}
+            {/* Instant Pre-Warmed Chapter Scene Manager */}
             <SceneManager />
           </Suspense>
         </Canvas>

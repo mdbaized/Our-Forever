@@ -1,7 +1,6 @@
 
 import { lazy } from 'react';
 
-import { PlaceholderChapterScene } from '../../scenes/shared/PlaceholderChapterScene';
 
 const InvitationScene = lazy(() =>
     import('../../scenes/Invitation/InvitationScene').then((module) => ({
@@ -45,6 +44,13 @@ const HiddenSurpriseScene = lazy(() =>
     }))
 );
 
+// CHAPTER VIII — FOREVER
+const ForeverScene = lazy(() =>
+    import('../../scenes/Forever/ForeverScene').then((module) => ({
+        default: module.ForeverScene,
+    }))
+);
+
 export const SCENE_REGISTRY = {
     invitation: {
         component: InvitationScene,
@@ -82,7 +88,7 @@ export const SCENE_REGISTRY = {
     },
 
     forever: {
-        component: PlaceholderChapterScene,
-        type: 'placeholder',
+        component: ForeverScene,
+        type: 'environment',
     },
 };

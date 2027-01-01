@@ -71,7 +71,7 @@ export const anniversaryData = {
     cameraMode: 'hybrid',
     automaticProgression: true,
     music: true,
-    audioTrack: '/audio/background-theme.mp3',
+    audioTrack: '/audio/our-forever.mp3',
   },
 };
 

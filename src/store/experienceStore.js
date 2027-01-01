@@ -1,11 +1,17 @@
 
 import { create } from 'zustand';
+
 import { anniversaryData } from '../data/anniversaryData';
 import { CHAPTERS } from '../data/sceneConfig';
 
 const MAX_CHAPTER_INDEX = CHAPTERS.length - 1;
 
 export const useExperienceStore = create((set, get) => ({
+  // Welcome Gate
+  // Welcome Gate
+  hasEnteredStory: false,
+  isWelcomeReady: false,
+
   // Chapter State
   currentChapter: 0,
 
@@ -22,10 +28,42 @@ export const useExperienceStore = create((set, get) => ({
   musicEnabled: anniversaryData.settings.music,
 
   // Navigation State
-  automaticProgression: anniversaryData.settings.automaticProgression,
+  automaticProgression:
+    anniversaryData.settings.automaticProgression,
+
   isMenuOpen: false,
 
-  // Chapter Actions
+  // ================================================
+  // WELCOME GATE ACTIONS
+  // ================================================
+
+  enterStory: () => {
+    set({
+      hasEnteredStory: true,
+      isWelcomeReady: false,
+      currentChapter: 0,
+      cameraOwner: 'cinematic',
+      isMenuOpen: false,
+    });
+  },
+
+  replayWelcome: () => {
+    set({
+      hasEnteredStory: false,
+      isWelcomeReady: false,
+      currentChapter: 0,
+      cameraOwner: 'cinematic',
+      isMenuOpen: false,
+    });
+  },
+
+  setWelcomeReady: (isWelcomeReady) => {
+    set({ isWelcomeReady });
+  },
+  // ================================================
+  // CHAPTER ACTIONS
+  // ================================================
+
   setCurrentChapter: (chapterIndex) => {
     const clamped = Math.max(
       0,
@@ -51,7 +89,10 @@ export const useExperienceStore = create((set, get) => ({
     }
   },
 
-  // Playback Actions
+  // ================================================
+  // PLAYBACK ACTIONS
+  // ================================================
+
   setIsPlaying: (isPlaying) => {
     set({
       isPlaying,
@@ -75,12 +116,18 @@ export const useExperienceStore = create((set, get) => ({
     });
   },
 
-  // Loading Action
+  // ================================================
+  // LOADING ACTION
+  // ================================================
+
   setIsLoading: (isLoading) => {
     set({ isLoading });
   },
 
-  // Camera Actions
+  // ================================================
+  // CAMERA ACTIONS
+  // ================================================
+
   setCameraMode: (cameraMode) => {
     set({ cameraMode });
   },
@@ -89,7 +136,10 @@ export const useExperienceStore = create((set, get) => ({
     set({ cameraOwner });
   },
 
-  // Music Actions
+  // ================================================
+  // MUSIC ACTIONS
+  // ================================================
+
   setMusicEnabled: (musicEnabled) => {
     set({ musicEnabled });
   },
@@ -100,7 +150,10 @@ export const useExperienceStore = create((set, get) => ({
     }));
   },
 
-  // Automatic Progression Actions
+  // ================================================
+  // AUTOMATIC PROGRESSION ACTIONS
+  // ================================================
+
   setAutomaticProgression: (automaticProgression) => {
     set({ automaticProgression });
   },
@@ -111,7 +164,10 @@ export const useExperienceStore = create((set, get) => ({
     }));
   },
 
-  // Menu Actions
+  // ================================================
+  // MENU ACTIONS
+  // ================================================
+
   setIsMenuOpen: (isMenuOpen) => {
     set({ isMenuOpen });
   },
