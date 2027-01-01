@@ -148,7 +148,7 @@ export function AnniversaryWelcomeOverlay({
                                 font-semibold
                                 uppercase
                                 leading-tight
-                                tracking-[0.055em] sm:tracking-[0.1em]
+                                tracking-[0.055em] sm:tracking-widest
                                 drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]
                             "
                         >
@@ -176,7 +176,7 @@ export function AnniversaryWelcomeOverlay({
                                 text-sm sm:text-lg
                                 italic
                                 leading-relaxed
-                                tracking-[0.025em]
+                                tracking-wide
                                 text-[#F5EAD5]
                                 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]
                             "
@@ -226,7 +226,7 @@ export function AnniversaryWelcomeOverlay({
                                     className="
                                         pointer-events-auto
                                         inline-flex
-                                        min-h-[52px]
+                                       	min-h-13
                                         w-auto max-w-full
                                         touch-manipulation
                                         items-center
@@ -249,7 +249,6 @@ export function AnniversaryWelcomeOverlay({
                                         hover:border-[#FFF0C2]
                                         hover:text-[#FFF0C2]
                                         active:scale-[0.97]
-                                        focus-visible:outline
                                         focus-visible:outline-2
                                         focus-visible:outline-offset-4
                                         focus-visible:outline-[#E8C77E]

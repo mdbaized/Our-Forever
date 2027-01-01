@@ -763,7 +763,7 @@ export function ForeverOverlay({ isLoading = false }) {
                                     delay: 0.25,
                                     duration: 0.8,
                                 }}
-                                className="font-display gold-text-gradient text-3xl sm:text-5xl uppercase tracking-[0.1em] sm:tracking-[0.16em] leading-tight"
+                                className="font-display gold-text-gradient text-3xl sm:text-5xl uppercase tracking-widest sm:tracking-[0.16em] leading-tight"
                             >
                                 STILL ONLY THE START
                             </motion.h1>
@@ -1023,7 +1023,7 @@ export function ForeverOverlay({ isLoading = false }) {
 
                                 <ForeverDivider className="my-5" />
 
-                                <h2 className="font-display text-xl sm:text-3xl uppercase tracking-[0.07em] sm:tracking-[0.1em] text-[#382716]">
+                                <h2 className="font-display text-xl sm:text-3xl uppercase tracking-[0.07em] sm:tracking-widest text-[#382716]">
                                     {data.promise.title}
                                 </h2>
 
@@ -1165,7 +1165,7 @@ export function ForeverOverlay({ isLoading = false }) {
                                     text-2xl sm:text-5xl
                                     uppercase
                                     leading-tight
-                                    tracking-[0.055em] sm:tracking-[0.1em]
+                                    tracking-[0.055em] sm:tracking-widest
                                     drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]
                                 "
                             >

@@ -199,7 +199,7 @@ export function LoveLetterOverlay({ isLoading = false }) {
               <button
                 type="button"
                 onClick={handleOpenLetter}
-                className="group relative inline-flex items-center gap-2.5 min-h-[48px] px-7 sm:px-9 py-3 rounded-full border border-[#E7D3A1]/65 bg-[#0c0a0a]/78 backdrop-blur-md text-[11px] sm:text-xs font-display uppercase tracking-[0.28em] text-[#F5EAD5] shadow-[0_14px_40px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-[#E7D3A1] hover:bg-[#1a1410]/88 hover:text-[#E7D3A1] active:scale-[0.97]"
+                className="group relative inline-flex items-center gap-2.5 min-h-12 px-7 sm:px-9 py-3 rounded-full border border-[#E7D3A1]/65 bg-[#0c0a0a]/78 backdrop-blur-md text-[11px] sm:text-xs font-display uppercase tracking-[0.28em] text-[#F5EAD5] shadow-[0_14px_40px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-[#E7D3A1] hover:bg-[#1a1410]/88 hover:text-[#E7D3A1] active:scale-[0.97]"
               >
                 <svg
                   width="15"
@@ -271,14 +271,14 @@ export function LoveLetterOverlay({ isLoading = false }) {
             <button
               type="button"
               onClick={handleReopenReader}
-              className="min-h-[44px] px-6 py-2.5 rounded-full border border-[#E7D3A1]/70 bg-[#0c0a0a]/80 backdrop-blur-md text-[11px] font-display uppercase tracking-[0.24em] text-[#F5EAD5] shadow-[0_12px_32px_rgba(0,0,0,0.65)] transition-colors hover:border-[#E7D3A1] hover:text-[#E7D3A1] active:scale-[0.97]"
+              className="	min-h-11 px-6 py-2.5 rounded-full border border-[#E7D3A1]/70 bg-[#0c0a0a]/80 backdrop-blur-md text-[11px] font-display uppercase tracking-[0.24em] text-[#F5EAD5] shadow-[0_12px_32px_rgba(0,0,0,0.65)] transition-colors hover:border-[#E7D3A1] hover:text-[#E7D3A1] active:scale-[0.97]"
             >
               {loveLetterData.actions.readLetter}
             </button>
             <button
               type="button"
               onClick={handleReplay}
-              className="min-h-[44px] px-5 py-2.5 rounded-full border border-[#C6A15B]/45 bg-[#0c0a0a]/68 backdrop-blur-md text-[10px] sm:text-[11px] font-display uppercase tracking-[0.22em] text-[#E7D3A1]/85 transition-colors hover:border-[#E7D3A1] active:scale-[0.97]"
+              className="	min-h-11 px-5 py-2.5 rounded-full border border-[#C6A15B]/45 bg-[#0c0a0a]/68 backdrop-blur-md text-[10px] sm:text-[11px] font-display uppercase tracking-[0.22em] text-[#E7D3A1]/85 transition-colors hover:border-[#E7D3A1] active:scale-[0.97]"
             >
               {loveLetterData.actions.replay}
             </button>
@@ -301,7 +301,7 @@ export function LoveLetterOverlay({ isLoading = false }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-30 flex items-center justify-center bg-[#070606]/62 backdrop-blur-[4px] pointer-events-auto"
+            className="fixed inset-0 z-30 flex items-center justify-center bg-[#070606]/62 backdrop-blur-xs pointer-events-auto"
             style={{
               paddingTop: 'calc(clamp(68px, 10vh, 96px) + var(--safe-top))',
               paddingBottom: 'calc(clamp(82px, 12vh, 108px) + var(--safe-bottom))',
@@ -314,7 +314,7 @@ export function LoveLetterOverlay({ isLoading = false }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 18, scale: 0.98 }}
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-[92vw] max-w-[700px] max-h-full overflow-y-auto overscroll-contain rounded-[6px] border border-[#C6A15B]/75 px-6 py-8 sm:px-11 sm:py-11 md:px-14 md:py-12 shadow-[0_28px_80px_rgba(0,0,0,0.78)]"
+              className="relative w-[92vw]	max-w-175 max-h-full overflow-y-auto overscroll-contain rounded-md border border-[#C6A15B]/75 px-6 py-8 sm:px-11 sm:py-11 md:px-14 md:py-12 shadow-[0_28px_80px_rgba(0,0,0,0.78)]"
               style={{
                 WebkitOverflowScrolling: 'touch',
                 scrollbarWidth: 'thin',
